@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Blackout Cocktail & More – Premium cocktail bar a Mirano (VE). Mixology personalizzata, cucina creativa, eventi privati. Via Barche 43, Mirano." />
+  <meta name="keywords" content="cocktail bar Mirano, mixology Venezia, aperitivo Mirano, cocktail premium, eventi privati Mirano" />
+  <meta property="og:title" content="Blackout Cocktail & More" />
+  <meta property="og:description" content="Un'esperienza di lusso nel cuore di Mirano. Cocktail premium, cucina creativa, serate esclusive." />
+  <meta property="og:type" content="website" />
+  <title>Blackout Cocktail & More | Premium Bar · Mirano (VE)</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+
+  <style>
+    /* ─── TOKENS ─────────────────────────────────────────────── */
+    :root {
+      --bg-void:      #060506;
+      --bg-base:      #0d0b0e;
+      --bg-elevated:  #141115;
+      --bg-card:      rgba(255,255,255,0.04);
+      --gold:         #c9a84c;
+      --gold-light:   #e8c97a;
+      --gold-dark:    #8c6e2a;
+      --gold-glow:    rgba(201,168,76,0.18);
+      --text-primary: #f5f0e8;
+      --text-muted:   #8a8178;
+      --text-subtle:  #4a4540;
+      --border:       rgba(201,168,76,0.14);
+      --border-strong:rgba(201,168,76,0.32);
+      --glass-bg:     rgba(13,11,14,0.72);
+      --glass-border: rgba(255,255,255,0.08);
+      --radius-sm:    8px;
+      --radius-md:    16px;
+      --radius-lg:    24px;
+      --transition:   cubic-bezier(0.16,1,0.3,1);
+      --font-head:    'Bodoni Moda', Georgia, serif;
+      --font-body:    'Jost', system-ui, sans-serif;
+    }
+
+    /* ─── RESET ──────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* ─── LOADER ─────────────────────────────────────────────── */
+    #loader {
+      position: fixed; inset: 0; z-index: 9999;
+      background: var(--bg-void);
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 24px;
+    }
+    .loader-logo {
+      font-family: var(--font-head);
+      font-size: clamp(28px,5vw,48px);
+      color: var(--gold);
+      letter-spacing: 0.12em;
+      opacity: 0;
+    }
+    .loader-bar {
+      width: 120px; height: 1px;
+      background: var(--text-subtle);
+      position: relative; overflow: hidden;
+    }
+    .loader-bar::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: var(--gold);
+      transform: translateX(-100%);
+      animation: loaderSlide 1.8s var(--transition) forwards;
+    }
+    @keyframes loaderSlide { to { transform: translateX(0); } }
+
+    /* ─── SCROLLBAR ──────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); }
+    ::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 2px; }
+
+    /* ─── NOISE OVERLAY ──────────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      opacity: 0.6;
+    }
+
+    /* ─── NAVBAR ─────────────────────────────────────────────── */
+    #navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 20px 48px;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.5s ease, backdrop-filter 0.5s ease, padding 0.4s ease;
+    }
+    #navbar.scrolled {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 14px 48px;
+    }
+    .nav-logo {
+      font-family: var(--font-head);
+      font-size: 22px;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+    .nav-logo span { font-style: italic; opacity: 0.7; font-size: 13px; display: block; letter-spacing: 0.2em; font-weight: 400; color: var(--text-muted); }
+    .nav-links {
+      display: flex; gap: 36px; list-style: none; align-items: center;
+    }
+    .nav-links a {
+      font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--text-muted); font-weight: 500;
+      position: relative; padding-bottom: 4px;
+      transition: color 0.3s ease;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+      height: 1px; background: var(--gold);
+      transform: scaleX(0); transform-origin: right;
+      transition: transform 0.35s var(--transition);
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-links a:hover::after { transform: scaleX(1); transform-origin: left; }
+    .nav-cta {
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--gold);
+      padding: 10px 24px;
+      font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+      font-weight: 600; cursor: pointer;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .nav-cta:hover { background: var(--gold); color: var(--bg-void); }
+    .nav-hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      cursor: pointer; background: none; border: none; padding: 4px;
+    }
+    .nav-hamburger span {
+      display: block; width: 24px; height: 1px; background: var(--gold);
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    /* ─── MOBILE NAV ─────────────────────────────────────────── */
+    #mobile-nav {
+      position: fixed; inset: 0; z-index: 99;
+      background: var(--bg-void);
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 32px;
+      transform: translateY(-100%);
+      transition: transform 0.5s var(--transition);
+    }
+    #mobile-nav.open { transform: translateY(0); }
+    #mobile-nav a {
+      font-family: var(--font-head);
+      font-size: clamp(28px,6vw,48px);
+      color: var(--text-muted);
+      transition: color 0.3s ease;
+    }
+    #mobile-nav a:hover { color: var(--gold); }
+
+    /* ─── HERO ───────────────────────────────────────────────── */
+    #hero {
+      position: relative;
+      height: 100vh; min-height: 600px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .hero-video-wrap {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, #0d0408 0%, #07030a 50%, #0a0508 100%);
+    }
+    .hero-video-wrap::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom,
+        rgba(6,5,6,0.3) 0%,
+        rgba(6,5,6,0.1) 40%,
+        rgba(6,5,6,0.6) 80%,
+        rgba(6,5,6,1) 100%
+      );
+    }
+    /* Animated ambient blobs */
+    .blob {
+      position: absolute; border-radius: 50%;
+      filter: blur(80px); pointer-events: none;
+    }
+    .blob-1 {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(201,168,76,0.08), transparent 70%);
+      top: -100px; right: -100px;
+      animation: blobFloat1 14s ease-in-out infinite alternate;
+    }
+    .blob-2 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(139,60,90,0.06), transparent 70%);
+      bottom: 100px; left: 50px;
+      animation: blobFloat2 18s ease-in-out infinite alternate;
+    }
+    @keyframes blobFloat1 { from { transform: translate(0,0) scale(1); } to { transform: translate(-60px,80px) scale(1.15); } }
+    @keyframes blobFloat2 { from { transform: translate(0,0) scale(1); } to { transform: translate(80px,-60px) scale(1.1); } }
+
+    .hero-content {
+      position: relative; z-index: 2;
+      text-align: center; padding: 0 24px;
+      max-width: 900px;
+    }
+    .hero-eyebrow {
+      font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--gold); font-weight: 600; margin-bottom: 24px;
+      display: flex; align-items: center; justify-content: center; gap: 16px;
+      opacity: 0;
+    }
+    .hero-eyebrow::before, .hero-eyebrow::after {
+      content: ''; flex: 1; max-width: 60px; height: 1px; background: var(--gold-dark);
+    }
+    .hero-title {
+      font-family: var(--font-head);
+      font-size: clamp(44px,8vw,110px);
+      font-weight: 600; line-height: 0.92;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      opacity: 0;
+    }
+    .hero-title-sub {
+      font-family: var(--font-head);
+      font-size: clamp(14px,2vw,22px);
+      font-weight: 400; font-style: italic;
+      color: var(--gold); letter-spacing: 0.12em;
+      margin-bottom: 32px;
+      opacity: 0;
+    }
+    .hero-desc {
+      font-size: clamp(15px,1.6vw,18px); color: var(--text-muted);
+      font-weight: 300; max-width: 560px; margin: 0 auto 48px;
+      line-height: 1.8; opacity: 0;
+    }
+    .hero-actions {
+      display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+      opacity: 0;
+    }
+    .btn-primary {
+      background: var(--gold);
+      color: var(--bg-void);
+      border: none; padding: 16px 40px;
+      font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+      font-weight: 700; cursor: pointer;
+      transition: background 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+    }
+    .btn-primary:hover {
+      background: var(--gold-light);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px var(--gold-glow);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-primary);
+      border: 1px solid var(--glass-border);
+      padding: 15px 40px;
+      font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+      font-weight: 600; cursor: pointer;
+      transition: border-color 0.3s ease, color 0.3s ease, transform 0.2s ease;
+    }
+    .btn-ghost:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      transform: translateY(-2px);
+    }
+    .hero-scroll {
+      position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+      z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px;
+      opacity: 0;
+    }
+    .hero-scroll span { font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--text-subtle); }
+    .scroll-line {
+      width: 1px; height: 48px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse { 0%,100% { opacity: 0.4; transform: scaleY(1); } 50% { opacity: 1; transform: scaleY(1.1); } }
+
+    /* ─── SECTION SHARED ─────────────────────────────────────── */
+    section { position: relative; z-index: 1; }
+    .section-pad { padding: clamp(80px,10vw,140px) clamp(24px,6vw,80px); }
+    .section-pad-sm { padding: clamp(60px,7vw,100px) clamp(24px,6vw,80px); }
+    .container { max-width: 1280px; margin: 0 auto; }
+    .section-label {
+      font-size: 10px; letter-spacing: 0.35em; text-transform: uppercase;
+      color: var(--gold); font-weight: 600; margin-bottom: 16px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .section-label::before { content: ''; width: 32px; height: 1px; background: var(--gold-dark); }
+    .section-title {
+      font-family: var(--font-head);
+      font-size: clamp(32px,5vw,64px);
+      font-weight: 600; line-height: 1.1;
+      color: var(--text-primary); margin-bottom: 20px;
+    }
+    .section-subtitle {
+      font-size: clamp(16px,1.8vw,20px);
+      color: var(--text-muted); font-weight: 300;
+      max-width: 580px; line-height: 1.75;
+    }
+    .section-header { margin-bottom: clamp(48px,6vw,80px); }
+    .divider {
+      width: 100%; height: 1px;
+      background: linear-gradient(to right, transparent, var(--border), transparent);
+    }
+
+    /* ─── VIDEO EXPERIENCE ───────────────────────────────────── */
+    #video-section {
+      background: var(--bg-base);
+    }
+    .video-inner { max-width: 1100px; margin: 0 auto; }
+    .video-player {
+      position: relative;
+      aspect-ratio: 16/9;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .video-bg {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, #1a0b12 0%, #0d0b1a 50%, #0f0a0d 100%);
+    }
+    .video-bg-img {
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(ellipse at 30% 50%, rgba(201,168,76,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 30%, rgba(139,60,90,0.05) 0%, transparent 50%);
+    }
+    .video-play-btn {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 20px;
+      transition: background 0.3s ease;
+      background: rgba(0,0,0,0);
+    }
+    .video-player:hover .video-play-btn { background: rgba(0,0,0,0.2); }
+    .play-circle {
+      width: 80px; height: 80px;
+      border: 1px solid var(--border-strong);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      backdrop-filter: blur(12px);
+      background: rgba(201,168,76,0.08);
+      transition: transform 0.4s var(--transition), background 0.3s ease, box-shadow 0.3s ease;
+    }
+    .video-player:hover .play-circle {
+      transform: scale(1.1);
+      background: rgba(201,168,76,0.18);
+      box-shadow: 0 0 40px var(--gold-glow);
+    }
+    .play-circle svg { width: 28px; height: 28px; fill: var(--gold); margin-left: 4px; }
+    .video-title-overlay {
+      position: absolute; bottom: 32px; left: 32px; right: 32px;
+    }
+    .video-title-overlay h3 {
+      font-family: var(--font-head);
+      font-size: clamp(18px,2.5vw,32px);
+      color: var(--text-primary); font-style: italic;
+    }
+    .video-caption {
+      margin-top: 32px; text-align: center;
+      color: var(--text-muted); font-size: 16px;
+      font-weight: 300; font-style: italic; line-height: 1.8;
+    }
+
+    /* ─── COCKTAIL SECTION ───────────────────────────────────── */
+    #cocktails {
+      background: var(--bg-void);
+    }
+    .cocktail-tabs {
+      display: flex; gap: 0; margin-bottom: 56px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+    }
+    .tab-btn {
+      background: none; border: none;
+      padding: 14px 28px; cursor: pointer;
+      font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--text-subtle); font-weight: 600;
+      position: relative; white-space: nowrap;
+      transition: color 0.3s ease;
+    }
+    .tab-btn::after {
+      content: ''; position: absolute; bottom: -1px; left: 0; right: 0;
+      height: 2px; background: var(--gold);
+      transform: scaleX(0); transition: transform 0.35s var(--transition);
+    }
+    .tab-btn.active { color: var(--gold); }
+    .tab-btn.active::after { transform: scaleX(1); }
+    .tab-btn:hover { color: var(--text-primary); }
+
+    .cocktail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 24px;
+    }
+    .cocktail-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.5s var(--transition), box-shadow 0.5s ease, border-color 0.3s ease;
+      position: relative;
+    }
+    .cocktail-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(201,168,76,0.1);
+    }
+    .card-img {
+      aspect-ratio: 3/4;
+      background: var(--bg-elevated);
+      overflow: hidden; position: relative;
+    }
+    .card-img-placeholder {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .card-img-placeholder svg {
+      width: 64px; height: 64px; opacity: 0.12;
+      fill: var(--gold);
+    }
+    .card-img-gradient {
+      position: absolute; inset: 0;
+      opacity: 0; transition: opacity 0.4s ease;
+    }
+    .cocktail-card:hover .card-img-gradient { opacity: 1; }
+    .card-body { padding: 20px; }
+    .card-category {
+      font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--gold); font-weight: 600; margin-bottom: 8px;
+    }
+    .card-name {
+      font-family: var(--font-head);
+      font-size: 20px; font-weight: 600;
+      color: var(--text-primary); margin-bottom: 8px;
+    }
+    .card-desc {
+      font-size: 13px; color: var(--text-muted);
+      line-height: 1.65; margin-bottom: 14px;
+    }
+    .card-ingredients {
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .ingredient-tag {
+      font-size: 10px; letter-spacing: 0.1em;
+      background: rgba(201,168,76,0.08);
+      border: 1px solid rgba(201,168,76,0.16);
+      color: var(--gold); padding: 3px 10px;
+    }
+    .card-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(6,5,6,0.9) 0%, transparent 50%);
+      opacity: 0; transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+    .cocktail-card:hover .card-overlay { opacity: 1; }
+
+    /* ─── FOOD SECTION ───────────────────────────────────────── */
+    #food {
+      background: var(--bg-base);
+    }
+    .food-header-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 80px; align-items: end;
+      margin-bottom: clamp(48px,6vw,80px);
+    }
+    .food-categories {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .food-category-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 28px 24px;
+      cursor: pointer;
+      transition: border-color 0.3s ease, background 0.3s ease, transform 0.3s var(--transition);
+    }
+    .food-category-card:hover {
+      border-color: var(--border-strong);
+      background: rgba(201,168,76,0.04);
+      transform: translateY(-4px);
+    }
+    .food-cat-icon {
+      width: 40px; height: 40px; margin-bottom: 16px;
+      background: rgba(201,168,76,0.08); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .food-cat-icon svg { width: 20px; height: 20px; stroke: var(--gold); fill: none; stroke-width: 1.5; }
+    .food-cat-title {
+      font-family: var(--font-head);
+      font-size: 17px; font-weight: 600;
+      color: var(--text-primary); margin-bottom: 6px;
+    }
+    .food-cat-desc { font-size: 12px; color: var(--text-subtle); line-height: 1.6; }
+    .food-featured {
+      position: relative; aspect-ratio: 4/5;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .food-featured-inner {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, #0f0810 0%, #140a0e 100%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .food-featured-inner svg { width: 80px; height: 80px; opacity: 0.08; fill: var(--gold); }
+    .food-featured-overlay {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 32px;
+      background: linear-gradient(to top, var(--bg-void) 0%, transparent 100%);
+    }
+    .food-featured-overlay blockquote {
+      font-family: var(--font-head); font-style: italic;
+      font-size: clamp(16px,2vw,22px); color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    /* ─── GALLERY ────────────────────────────────────────────── */
+    #gallery { background: var(--bg-void); }
+    .masonry-grid {
+      columns: 4; column-gap: 12px;
+    }
+    .masonry-item {
+      break-inside: avoid; margin-bottom: 12px;
+      position: relative; overflow: hidden;
+      cursor: pointer; background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+    .masonry-item::before {
+      content: ''; display: block;
+    }
+    .masonry-item:nth-child(3n+1)::before { padding-top: 120%; }
+    .masonry-item:nth-child(3n+2)::before { padding-top: 75%; }
+    .masonry-item:nth-child(3n+3)::before { padding-top: 100%; }
+    .masonry-placeholder {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 8px;
+    }
+    .masonry-placeholder svg { width: 32px; height: 32px; opacity: 0.1; fill: var(--gold); }
+    .masonry-item-overlay {
+      position: absolute; inset: 0;
+      background: rgba(6,5,6,0.6);
+      opacity: 0; transition: opacity 0.4s ease;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .masonry-item:hover .masonry-item-overlay { opacity: 1; }
+    .masonry-zoom-icon { color: var(--gold); }
+    .masonry-zoom-icon svg { width: 28px; height: 28px; stroke: var(--gold); fill: none; stroke-width: 1.5; }
+    /* color-coded backgrounds */
+    .masonry-item:nth-child(1) .masonry-placeholder { background: linear-gradient(135deg,#1a0d15,#0d0b1a); }
+    .masonry-item:nth-child(2) .masonry-placeholder { background: linear-gradient(135deg,#0f0d1a,#1a0f10); }
+    .masonry-item:nth-child(3) .masonry-placeholder { background: linear-gradient(135deg,#1a1005,#0d1510); }
+    .masonry-item:nth-child(4) .masonry-placeholder { background: linear-gradient(135deg,#0d0b1a,#150d0f); }
+    .masonry-item:nth-child(5) .masonry-placeholder { background: linear-gradient(135deg,#1a0810,#0d0d1a); }
+    .masonry-item:nth-child(6) .masonry-placeholder { background: linear-gradient(135deg,#0f1a0d,#1a0d0d); }
+    .masonry-item:nth-child(7) .masonry-placeholder { background: linear-gradient(135deg,#1a1505,#0d0b1a); }
+    .masonry-item:nth-child(8) .masonry-placeholder { background: linear-gradient(135deg,#1a0d15,#120e1a); }
+
+    /* ─── LIGHTBOX ───────────────────────────────────────────── */
+    #lightbox {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(6,5,6,0.95);
+      backdrop-filter: blur(20px);
+      display: none; align-items: center; justify-content: center;
+    }
+    #lightbox.open { display: flex; }
+    .lightbox-close {
+      position: absolute; top: 24px; right: 32px;
+      background: none; border: none; cursor: pointer;
+      color: var(--text-muted); font-size: 32px; line-height: 1;
+      transition: color 0.3s;
+    }
+    .lightbox-close:hover { color: var(--gold); }
+    .lightbox-content {
+      max-width: 80vw; max-height: 80vh;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      aspect-ratio: 4/3;
+      display: flex; align-items: center; justify-content: center;
+      min-width: 300px; min-height: 200px;
+    }
+    .lightbox-content svg { width: 64px; height: 64px; opacity: 0.1; fill: var(--gold); }
+
+    /* ─── EVENTS ─────────────────────────────────────────────── */
+    #events { background: var(--bg-base); }
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+    }
+    .event-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 28px 24px;
+      position: relative; overflow: hidden;
+      transition: border-color 0.3s ease, transform 0.4s var(--transition);
+      cursor: pointer;
+    }
+    .event-card::before {
+      content: ''; position: absolute;
+      top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(to right, transparent, var(--gold), transparent);
+      transform: scaleX(0); transition: transform 0.4s var(--transition);
+    }
+    .event-card:hover { border-color: var(--border-strong); transform: translateY(-6px); }
+    .event-card:hover::before { transform: scaleX(1); }
+    .event-icon {
+      width: 48px; height: 48px;
+      border: 1px solid var(--border); margin-bottom: 20px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(201,168,76,0.06);
+    }
+    .event-icon svg { width: 22px; height: 22px; stroke: var(--gold); fill: none; stroke-width: 1.5; }
+    .event-name {
+      font-family: var(--font-head); font-size: 18px; font-weight: 600;
+      color: var(--text-primary); margin-bottom: 8px;
+    }
+    .event-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+    .event-tag {
+      display: inline-block; margin-top: 16px;
+      font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--gold); border: 1px solid var(--border);
+      padding: 4px 12px;
+    }
+
+    /* ─── REVIEWS ────────────────────────────────────────────── */
+    #reviews { background: var(--bg-void); }
+    .reviews-carousel { position: relative; overflow: hidden; }
+    .reviews-track {
+      display: flex; gap: 24px;
+      transition: transform 0.6s var(--transition);
+    }
+    .review-card {
+      flex: 0 0 calc(33.333% - 16px);
+      min-width: 280px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 32px 28px;
+    }
+    .stars { display: flex; gap: 4px; margin-bottom: 20px; }
+    .star { color: var(--gold); font-size: 14px; }
+    .review-text {
+      font-family: var(--font-head); font-style: italic;
+      font-size: clamp(15px,1.5vw,17px); color: var(--text-primary);
+      line-height: 1.75; margin-bottom: 24px;
+    }
+    .review-author {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .author-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-head); font-size: 16px; color: var(--gold);
+    }
+    .author-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+    .author-date { font-size: 11px; color: var(--text-subtle); }
+    .carousel-controls {
+      display: flex; gap: 12px; margin-top: 40px; justify-content: center;
+    }
+    .carousel-btn {
+      width: 44px; height: 44px;
+      border: 1px solid var(--border);
+      background: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.3s ease, background 0.3s ease;
+    }
+    .carousel-btn:hover { border-color: var(--gold); background: rgba(201,168,76,0.08); }
+    .carousel-btn svg { width: 18px; height: 18px; stroke: var(--gold); fill: none; stroke-width: 1.5; }
+
+    /* ─── BOOKING ────────────────────────────────────────────── */
+    #booking { background: var(--bg-base); }
+    .booking-wrap {
+      display: grid; grid-template-columns: 1fr 1.5fr;
+      gap: 80px; align-items: start;
+    }
+    .booking-info {}
+    .booking-info-item {
+      display: flex; gap: 16px; align-items: flex-start;
+      padding: 20px 0; border-bottom: 1px solid var(--border);
+    }
+    .booking-info-item:first-child { border-top: 1px solid var(--border); }
+    .info-icon {
+      width: 36px; height: 36px; flex-shrink: 0;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(201,168,76,0.06);
+    }
+    .info-icon svg { width: 16px; height: 16px; stroke: var(--gold); fill: none; stroke-width: 1.5; }
+    .info-text { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+    .info-text strong { display: block; color: var(--text-primary); font-size: 15px; margin-bottom: 2px; }
+    .booking-form {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: clamp(32px,4vw,56px);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label {
+      display: block; font-size: 10px; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--text-muted);
+      font-weight: 600; margin-bottom: 8px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%; background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border); color: var(--text-primary);
+      padding: 13px 16px; font-size: 14px;
+      transition: border-color 0.3s ease, background 0.3s ease;
+      outline: none; -webkit-appearance: none;
+    }
+    .form-group select {
+      cursor: pointer; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a8178' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 16px center;
+      padding-right: 40px;
+    }
+    .form-group textarea { resize: vertical; min-height: 100px; }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--gold);
+      background: rgba(201,168,76,0.04);
+    }
+    .form-group input::placeholder,
+    .form-group textarea::placeholder { color: var(--text-subtle); }
+    .form-submit {
+      width: 100%; padding: 18px;
+      background: var(--gold); color: var(--bg-void);
+      border: none; cursor: pointer;
+      font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; font-weight: 700;
+      transition: background 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+      margin-top: 8px;
+    }
+    .form-submit:hover {
+      background: var(--gold-light);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px var(--gold-glow);
+    }
+    .form-note { font-size: 11px; color: var(--text-subtle); text-align: center; margin-top: 16px; }
+
+    /* ─── CONTACTS ───────────────────────────────────────────── */
+    #contacts { background: var(--bg-void); }
+    .contacts-grid {
+      display: grid; grid-template-columns: 1.2fr 1fr;
+      gap: 60px; align-items: start;
+    }
+    .map-container {
+      aspect-ratio: 4/3;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border); overflow: hidden;
+      position: relative;
+    }
+    .map-container iframe {
+      width: 100%; height: 100%; border: none;
+      filter: grayscale(1) invert(1) contrast(0.8) brightness(0.6) hue-rotate(185deg) saturate(0.5);
+    }
+    .map-placeholder {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, #0f0d1a 0%, #1a0f10 100%);
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 16px;
+    }
+    .map-placeholder svg { width: 48px; height: 48px; fill: var(--gold); opacity: 0.3; }
+    .map-placeholder p { font-size: 13px; color: var(--text-subtle); text-align: center; }
+    .contact-items { display: flex; flex-direction: column; gap: 0; }
+    .contact-item {
+      display: flex; gap: 20px; align-items: flex-start;
+      padding: 24px 0; border-bottom: 1px solid var(--border);
+    }
+    .contact-item:first-child { border-top: 1px solid var(--border); }
+    .contact-icon {
+      width: 44px; height: 44px; flex-shrink: 0;
+      border: 1px solid var(--border); background: rgba(201,168,76,0.06);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .contact-icon svg { width: 18px; height: 18px; stroke: var(--gold); fill: none; stroke-width: 1.5; }
+    .contact-text strong { display: block; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; }
+    .contact-text span { font-size: 16px; color: var(--text-primary); }
+    .social-row {
+      display: flex; gap: 12px; margin-top: 40px;
+    }
+    .social-btn {
+      width: 44px; height: 44px;
+      border: 1px solid var(--border);
+      background: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.3s ease, background 0.3s ease, transform 0.3s ease;
+    }
+    .social-btn:hover {
+      border-color: var(--gold);
+      background: rgba(201,168,76,0.08);
+      transform: translateY(-3px);
+    }
+    .social-btn svg { width: 18px; height: 18px; stroke: var(--gold); fill: none; stroke-width: 1.5; }
+
+    /* ─── FOOTER ─────────────────────────────────────────────── */
+    #footer {
+      background: var(--bg-base);
+      border-top: 1px solid var(--border);
+      padding: 60px clamp(24px,6vw,80px) 32px;
+    }
+    .footer-inner {
+      max-width: 1280px; margin: 0 auto;
+    }
+    .footer-top {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px; padding-bottom: 48px;
+      border-bottom: 1px solid var(--border);
+    }
+    .footer-brand {}
+    .footer-logo {
+      font-family: var(--font-head); font-size: 24px; color: var(--gold);
+      letter-spacing: 0.08em; margin-bottom: 4px;
+    }
+    .footer-logo-sub { font-size: 11px; color: var(--text-subtle); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 20px; }
+    .footer-tagline { font-size: 14px; color: var(--text-muted); line-height: 1.75; max-width: 280px; }
+    .footer-col h4 {
+      font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--gold); font-weight: 600; margin-bottom: 20px;
+    }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-links a {
+      font-size: 14px; color: var(--text-muted);
+      transition: color 0.3s ease;
+    }
+    .footer-links a:hover { color: var(--text-primary); }
+    .footer-bottom {
+      padding-top: 28px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .copyright { font-size: 12px; color: var(--text-subtle); }
+    .footer-social { display: flex; gap: 16px; }
+    .footer-social a {
+      color: var(--text-subtle); font-size: 12px; letter-spacing: 0.1em;
+      transition: color 0.3s ease;
+    }
+    .footer-social a:hover { color: var(--gold); }
+
+    /* ─── ANIMATIONS SHARED ──────────────────────────────────── */
+    .reveal {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s var(--transition);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* ─── TOAST ──────────────────────────────────────────────── */
+    #toast {
+      position: fixed; bottom: 32px; right: 32px; z-index: 300;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      padding: 16px 24px; min-width: 260px;
+      display: flex; align-items: center; gap: 12px;
+      transform: translateY(20px); opacity: 0;
+      transition: transform 0.4s var(--transition), opacity 0.4s ease;
+      pointer-events: none;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
+    .toast-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+    .toast-text { font-size: 14px; color: var(--text-primary); }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────────── */
+    @media (max-width: 1024px) {
+      #navbar { padding: 16px 32px; }
+      #navbar.scrolled { padding: 12px 32px; }
+      .nav-links { display: none; }
+      .nav-hamburger { display: flex; }
+      .food-header-grid { grid-template-columns: 1fr; gap: 40px; }
+      .booking-wrap { grid-template-columns: 1fr; gap: 48px; }
+      .contacts-grid { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr 1fr; gap: 32px; }
+      .masonry-grid { columns: 3; }
+    }
+    @media (max-width: 768px) {
+      #navbar { padding: 16px 20px; }
+      .section-pad { padding: 64px 20px; }
+      .section-pad-sm { padding: 48px 20px; }
+      .masonry-grid { columns: 2; }
+      .review-card { flex: 0 0 calc(100% - 0px); min-width: 0; }
+      .cocktail-grid { grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); }
+      .food-categories { grid-template-columns: 1fr 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr; gap: 28px; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+      .events-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .masonry-grid { columns: 2; }
+      .events-grid { grid-template-columns: 1fr; }
+      .hero-actions { flex-direction: column; align-items: center; }
+      .btn-primary, .btn-ghost { width: 220px; text-align: center; display: inline-block; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader" role="status" aria-label="Caricamento">
+  <div class="loader-logo">BLACKOUT</div>
+  <div class="loader-bar"></div>
+</div>
+
+<!-- MOBILE NAV OVERLAY -->
+<nav id="mobile-nav" aria-label="Navigazione mobile">
+  <a href="#hero">Home</a>
+  <a href="#cocktails">Cocktail</a>
+  <a href="#food">Food</a>
+  <a href="#events">Eventi</a>
+  <a href="#booking">Prenota</a>
+  <a href="#contacts">Contatti</a>
+</nav>
+
+<!-- NAVBAR -->
+<header id="navbar" role="banner">
+  <div class="nav-logo" onclick="scrollTo({top:0,behavior:'smooth'})">
+    BLACKOUT
+    <span>Cocktail &amp; More</span>
+  </div>
+  <ul class="nav-links" role="list">
+    <li><a href="#cocktails">Cocktail</a></li>
+    <li><a href="#video-section">Esperienza</a></li>
+    <li><a href="#food">Food</a></li>
+    <li><a href="#events">Eventi</a></li>
+    <li><a href="#contacts">Contatti</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('booking').scrollIntoView({behavior:'smooth'})">
+    Prenota
+  </button>
+  <button class="nav-hamburger" id="hamburger" aria-label="Apri menu" aria-expanded="false" aria-controls="mobile-nav">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<!-- HERO -->
+<section id="hero" aria-label="Intestazione principale">
+  <div class="hero-video-wrap">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Mirano · Venezia · Since 2018</div>
+    <h1 class="hero-title">BLACK<br><em>OUT</em></h1>
+    <p class="hero-title-sub">Cocktail &amp; More</p>
+    <p class="hero-desc">
+      Dove la mixology diventa arte. Un'atmosfera unica tra cocktail premium, cucina creativa e serate indimenticabili nel cuore di Mirano.
+    </p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="document.getElementById('booking').scrollIntoView({behavior:'smooth'})">
+        Prenota il Tuo Tavolo
+      </button>
+      <button class="btn-ghost" onclick="document.getElementById('cocktails').scrollIntoView({behavior:'smooth'})">
+        Esplora il Menu
+      </button>
+    </div>
+  </div>
+  <div class="hero-scroll" aria-hidden="true">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- VIDEO EXPERIENCE -->
+<section id="video-section" class="section-pad" aria-label="Video esperienza">
+  <div class="container video-inner">
+    <div class="section-header reveal">
+      <div class="section-label">L'Esperienza</div>
+      <h2 class="section-title">Dietro Ogni Cocktail<br><em>C'è Uno Spettacolo</em></h2>
+    </div>
+    <div class="video-player reveal" role="button" tabindex="0" aria-label="Riproduci video" onclick="playVideo()" onkeydown="if(event.key==='Enter')playVideo()">
+      <div class="video-bg">
+        <div class="video-bg-img"></div>
+      </div>
+      <div class="video-play-btn">
+        <div class="play-circle">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="5,3 19,12 5,21"/></svg>
+        </div>
+      </div>
+      <div class="video-title-overlay">
+        <h3>"L'arte della mixology raccontata in un film"</h3>
+      </div>
+    </div>
+    <p class="video-caption reveal">
+      "Scopri la passione, la tecnica e la creatività che rendono unica ogni esperienza Blackout."
+    </p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SIGNATURE COCKTAILS -->
+<section id="cocktails" class="section-pad" aria-label="Carta cocktail">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">Mixology</div>
+      <h2 class="section-title">I Nostri<br><em>Cocktail</em></h2>
+      <p class="section-subtitle">Ogni drink è una storia. Ingredienti selezionati, tecniche sopraffine, presentazioni da ricordare.</p>
+    </div>
+
+    <nav class="cocktail-tabs reveal" aria-label="Categorie cocktail">
+      <button class="tab-btn active" data-tab="signature" onclick="switchTab(this,'signature')">Signature</button>
+      <button class="tab-btn" data-tab="classics" onclick="switchTab(this,'classics')">Classics</button>
+      <button class="tab-btn" data-tab="spritz" onclick="switchTab(this,'spritz')">Spritz</button>
+      <button class="tab-btn" data-tab="analcolici" onclick="switchTab(this,'analcolici')">Analcolici</button>
+    </nav>
+
+    <div id="tab-signature" class="cocktail-grid tab-content">
+      <!-- Cards rendered by JS -->
+    </div>
+    <div id="tab-classics" class="cocktail-grid tab-content" style="display:none"></div>
+    <div id="tab-spritz" class="cocktail-grid tab-content" style="display:none"></div>
+    <div id="tab-analcolici" class="cocktail-grid tab-content" style="display:none"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FOOD EXPERIENCE -->
+<section id="food" class="section-pad" aria-label="Food experience">
+  <div class="container">
+    <div class="food-header-grid">
+      <div class="reveal">
+        <div class="section-label">Cucina</div>
+        <h2 class="section-title">Food<br><em>Experience</em></h2>
+        <p class="section-subtitle">Cucina contemporanea che valorizza ingredienti selezionati e abbinamenti innovativi con i nostri cocktail.</p>
+      </div>
+      <div class="food-featured reveal">
+        <div class="food-featured-inner">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4v13h2V11h4c1.1 0 2-.9 2-2V2h-2v6H9V2H7v6H5V2H3zm16 0h-2v8h2V2z"/></svg>
+        </div>
+        <div class="food-featured-overlay">
+          <blockquote>"Ingredienti selezionati, sapori che sorprendono, abbinamenti che emozionano."</blockquote>
+        </div>
+      </div>
+    </div>
+
+    <div class="food-categories reveal">
+      <div class="food-category-card">
+        <div class="food-cat-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+        </div>
+        <div class="food-cat-title">Antipasti Gourmet</div>
+        <div class="food-cat-desc">Selezioni raffinate di prodotti DOP, tartare e finger food d'autore.</div>
+      </div>
+      <div class="food-category-card">
+        <div class="food-cat-icon">
+          <svg viewBox="0 0 24 24"><path d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.89 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3zM4 19h16v2H4z"/></svg>
+        </div>
+        <div class="food-cat-title">Pesce Fresco</div>
+        <div class="food-cat-desc">Crudi, carpacci e piatti di pesce fresco abbinati ai nostri signature cocktail.</div>
+      </div>
+      <div class="food-category-card">
+        <div class="food-cat-icon">
+          <svg viewBox="0 0 24 24"><path d="M18.06 22.99h1.66c.84 0 1.53-.64 1.63-1.46L23 5.05h-5V1h-1.97v4.05h-4.97l.3 2.34c1.71.47 3.31 1.32 4.27 2.26 1.44 1.42 2.43 2.89 2.43 5.29v8.05zM1 21.99V21h15.03v.99c0 .55-.45 1-1.01 1H2.01c-.56 0-1.01-.45-1.01-1zm15.03-7c0-8-15.03-8-15.03 0h15.03zM1.02 17h15v2h-15z"/></svg>
+        </div>
+        <div class="food-cat-title">Piatti Creativi</div>
+        <div class="food-cat-desc">Reinterpretazioni moderne della cucina italiana con tocchi internazionali.</div>
+      </div>
+      <div class="food-category-card">
+        <div class="food-cat-icon">
+          <svg viewBox="0 0 24 24"><path d="M18.99 11.5c.34-.56.54-1.2.54-1.9 0-2.21-1.81-4-4.03-4-.5 0-.99.1-1.44.26C13.27 4.6 11.92 4 10.5 4C8.01 4 6 6.01 6 8.5c0 .73.19 1.42.52 2.02C5.1 11.37 4 12.82 4 14.5C4 16.98 6.02 19 8.5 19h10c2.21 0 4-1.79 4-4 0-1.63-1.01-3.03-2.51-3.5z"/></svg>
+        </div>
+        <div class="food-cat-title">Dessert</div>
+        <div class="food-cat-desc">Dolci artigianali pensati per chiudere l'esperienza Blackout in dolcezza.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- GALLERY -->
+<section id="gallery" class="section-pad" aria-label="Galleria fotografica">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">Gallery</div>
+      <h2 class="section-title">Atmosfera<br><em>Blackout</em></h2>
+    </div>
+    <div class="masonry-grid reveal" id="masonry-grid" role="list">
+      <!-- Items rendered by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" role="dialog" aria-label="Visualizzatore immagine" aria-modal="true">
+  <button class="lightbox-close" onclick="closeLightbox()" aria-label="Chiudi">&#x2715;</button>
+  <div class="lightbox-content">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- EVENTS -->
+<section id="events" class="section-pad" aria-label="Eventi">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">Agenda</div>
+      <h2 class="section-title">Gli<br><em>Eventi</em></h2>
+      <p class="section-subtitle">Dal cocktail party privato alla serata tematica. Ogni occasione merita un'esperienza Blackout.</p>
+    </div>
+    <div class="events-grid" id="events-grid">
+      <!-- Events rendered by JS -->
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- REVIEWS -->
+<section id="reviews" class="section-pad" aria-label="Recensioni clienti">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">Testimonianze</div>
+      <h2 class="section-title">Cosa Dicono<br><em>di Noi</em></h2>
+    </div>
+    <div class="reviews-carousel">
+      <div class="reviews-track reveal" id="reviews-track">
+        <!-- Reviews rendered by JS -->
+      </div>
+      <div class="carousel-controls" aria-label="Controlli carousel">
+        <button class="carousel-btn" onclick="moveCarousel(-1)" aria-label="Recensione precedente">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button class="carousel-btn" onclick="moveCarousel(1)" aria-label="Recensione successiva">
+          <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- BOOKING -->
+<section id="booking" class="section-pad" aria-label="Prenotazione tavolo">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">Riserva</div>
+      <h2 class="section-title">Prenota il<br><em>Tuo Tavolo</em></h2>
+    </div>
+    <div class="booking-wrap">
+      <div class="booking-info reveal">
+        <div class="booking-info-item">
+          <div class="info-icon"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></div>
+          <div class="info-text">
+            <strong>Indirizzo</strong>
+            Via Barche 43, 30035 Mirano (VE)
+          </div>
+        </div>
+        <div class="booking-info-item">
+          <div class="info-icon"><svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></div>
+          <div class="info-text">
+            <strong>Telefono</strong>
+            041 476 7918
+          </div>
+        </div>
+        <div class="booking-info-item">
+          <div class="info-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div class="info-text">
+            <strong>Orari</strong>
+            Aperto dalle 16:00 fino a tarda sera<br>
+            <span style="font-size:13px;color:var(--text-subtle)">Tutti i giorni · Domenica su prenotazione</span>
+          </div>
+        </div>
+        <div class="booking-info-item" style="border-bottom:none">
+          <div class="info-icon"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></div>
+          <div class="info-text">
+            <strong>Email</strong>
+            info@blackoutcocktail.it
+          </div>
+        </div>
+      </div>
+
+      <div class="booking-form reveal reveal-delay-2">
+        <form id="booking-form" onsubmit="submitBooking(event)" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="b-nome">Nome <span aria-hidden="true">*</span></label>
+              <input type="text" id="b-nome" name="nome" placeholder="Mario" required autocomplete="given-name" />
+            </div>
+            <div class="form-group">
+              <label for="b-cognome">Cognome <span aria-hidden="true">*</span></label>
+              <input type="text" id="b-cognome" name="cognome" placeholder="Rossi" required autocomplete="family-name" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="b-email">Email <span aria-hidden="true">*</span></label>
+              <input type="email" id="b-email" name="email" placeholder="mario@email.it" required autocomplete="email" />
+            </div>
+            <div class="form-group">
+              <label for="b-tel">Telefono</label>
+              <input type="tel" id="b-tel" name="telefono" placeholder="+39 041 000 0000" autocomplete="tel" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="b-data">Data <span aria-hidden="true">*</span></label>
+              <input type="date" id="b-data" name="data" required />
+            </div>
+            <div class="form-group">
+              <label for="b-orario">Orario <span aria-hidden="true">*</span></label>
+              <select id="b-orario" name="orario" required>
+                <option value="">Seleziona orario</option>
+                <option value="16:00">16:00</option>
+                <option value="17:00">17:00</option>
+                <option value="18:00">18:00</option>
+                <option value="19:00">19:00 (Aperitivo)</option>
+                <option value="20:00">20:00</option>
+                <option value="21:00">21:00</option>
+                <option value="22:00">22:00</option>
+                <option value="23:00">23:00</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="b-persone">Numero Persone <span aria-hidden="true">*</span></label>
+            <select id="b-persone" name="persone" required>
+              <option value="">Quante persone?</option>
+              <option value="1">1 persona</option>
+              <option value="2">2 persone</option>
+              <option value="3">3 persone</option>
+              <option value="4">4 persone</option>
+              <option value="5">5 persone</option>
+              <option value="6">6 persone</option>
+              <option value="7-10">7–10 persone</option>
+              <option value="11+">11+ persone (evento privato)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="b-note">Note speciali</label>
+            <textarea id="b-note" name="note" placeholder="Allergie, occasioni speciali, richieste particolari..."></textarea>
+          </div>
+          <button type="submit" class="form-submit">Prenota Ora</button>
+          <p class="form-note">Riceverai una conferma entro 24 ore · Prenotazione gratuita</p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONTACTS -->
+<section id="contacts" class="section-pad" aria-label="Contatti e mappa">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">Trovaci</div>
+      <h2 class="section-title">Dove<br><em>Siamo</em></h2>
+    </div>
+    <div class="contacts-grid">
+      <div class="map-container reveal">
+        <iframe
+          src="https://www.openstreetmap.org/export/embed.html?bbox=12.0870%2C45.4860%2C12.1070%2C45.4960&layer=mapnik&marker=45.4910%2C12.0970"
+          title="Mappa Blackout Cocktail Bar - Via Barche 43, Mirano (VE)"
+          loading="lazy"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <div class="contact-items reveal reveal-delay-2">
+        <div class="contact-item">
+          <div class="contact-icon"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></div>
+          <div class="contact-text">
+            <strong>Indirizzo</strong>
+            <span>Via Barche 43, 30035 Mirano (VE)</span>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon"><svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></div>
+          <div class="contact-text">
+            <strong>Telefono</strong>
+            <span><a href="tel:+390414767918" style="color:inherit">041 476 7918</a></span>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div class="contact-text">
+            <strong>Orari</strong>
+            <span>Lun–Dom · 16:00 – tarda sera</span>
+          </div>
+        </div>
+        <div class="contact-item" style="border-bottom:none">
+          <div class="contact-icon"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></div>
+          <div class="contact-text">
+            <strong>Social</strong>
+            <span>@blackoutcocktailmore</span>
+          </div>
+        </div>
+        <div class="social-row" aria-label="Social media">
+          <a href="https://www.instagram.com/blackout.cocktailmore/" target="_blank" rel="noopener" class="social-btn" aria-label="Instagram">
+            <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
+          <a href="https://www.facebook.com/blackoutcocktailmirano" target="_blank" rel="noopener" class="social-btn" aria-label="Facebook">
+            <svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          </a>
+          <a href="tel:+390414767918" class="social-btn" aria-label="Chiama">
+            <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="footer" role="contentinfo">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo">BLACKOUT</div>
+        <div class="footer-logo-sub">Cocktail &amp; More</div>
+        <p class="footer-tagline">Un'esperienza premium di mixology, cucina creativa e atmosfera esclusiva nel cuore di Mirano.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navigazione</h4>
+        <ul class="footer-links" role="list">
+          <li><a href="#hero">Home</a></li>
+          <li><a href="#cocktails">Cocktail</a></li>
+          <li><a href="#food">Food</a></li>
+          <li><a href="#events">Eventi</a></li>
+          <li><a href="#booking">Prenotazioni</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Esperienze</h4>
+        <ul class="footer-links" role="list">
+          <li><a href="#cocktails">Signature Cocktail</a></li>
+          <li><a href="#cocktails">Classics</a></li>
+          <li><a href="#food">Menu Food</a></li>
+          <li><a href="#events">Serate Evento</a></li>
+          <li><a href="#events">Privati</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contatti</h4>
+        <ul class="footer-links" role="list">
+          <li><a href="#contacts">Via Barche 43, Mirano</a></li>
+          <li><a href="tel:+390414767918">041 476 7918</a></li>
+          <li><a href="#contacts">16:00 – tarda sera</a></li>
+          <li><a href="https://www.instagram.com/blackout.cocktailmore/" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.facebook.com/blackoutcocktailmirano" target="_blank" rel="noopener">Facebook</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="copyright">© 2025 Blackout Cocktail &amp; More · Via Barche 43, Mirano (VE) · All Rights Reserved</p>
+      <div class="footer-social" aria-label="Social footer">
+        <a href="https://www.instagram.com/blackout.cocktailmore/" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.facebook.com/blackoutcocktailmirano" target="_blank" rel="noopener">Facebook</a>
+        <a href="tel:+390414767918">Chiama</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- TOAST -->
+<div id="toast" role="status" aria-live="polite">
+  <div class="toast-dot"></div>
+  <span class="toast-text" id="toast-text">Prenotazione inviata con successo!</span>
+</div>
+
+<script>
+/* ─── DATA ────────────────────────────────────────────────────── */
+const cocktailData = {
+  signature: [
+    { name: 'Black Velvet', desc: 'Cremoso, avvolgente, con riflessi dorati. Il cocktail simbolo di Blackout.', ingredients: ['Champagne', 'Stout'], color: '#1a0810' },
+    { name: 'Smoke & Mirrors', desc: 'Affumicato al momento. Whisky torbato, vermouth rosso e bitter aromatici.', ingredients: ['Whisky', 'Vermouth', 'Fumo'], color: '#0d0b1a' },
+    { name: 'Mirano Mule', desc: 'Rivisitazione locale del Moscow Mule con ginger veneto e lime fresco.', ingredients: ['Vodka', 'Ginger beer', 'Lime'], color: '#0f1a0d' },
+    { name: 'Golden Hour', desc: 'Gin premium, maraschino e succo di bergamotto al tramonto.', ingredients: ['Gin', 'Bergamotto', 'Maraschino'], color: '#1a1005' },
+    { name: 'Dark Ritual', desc: 'Rum invecchiato, miele di castagno e spezie esotiche. Solo per veri intenditori.', ingredients: ['Rum', 'Miele', 'Spezie'], color: '#1a0d15' },
+    { name: 'The Alchemist', desc: 'Gin infuso a freddo, tè matcha e sciroppo di lavanda. Arte liquida.', ingredients: ['Gin', 'Matcha', 'Lavanda'], color: '#0d0d1a' },
+    { name: 'Notte Veneziana', desc: 'Prosecco DOC, Aperol black, scorza di arancia bruciata e sale marino.', ingredients: ['Prosecco', 'Aperol Black', 'Arancia'], color: '#1a0f10' },
+    { name: 'Obsidian Sour', desc: 'Bourbon americano, carbone attivo, limone e albume. Pura avanguardia.', ingredients: ['Bourbon', 'Carbone', 'Limone'], color: '#060606' },
+  ],
+  classics: [
+    { name: 'Negroni', desc: "L'evergreen della mixology italiana. Gin, Campari, vermouth rosso.", ingredients: ['Gin', 'Campari', 'Vermouth Rosso'], color: '#1a0808' },
+    { name: 'Old Fashioned', desc: 'Bourbon, zucchero di canna, Angostura. Il classico per eccellenza.', ingredients: ['Bourbon', 'Zucchero', 'Angostura'], color: '#1a1005' },
+    { name: 'Manhattan', desc: 'Rye whiskey, vermouth dolce, cherry. Eleganza in un bicchiere.', ingredients: ['Rye Whiskey', 'Vermouth Dolce', 'Cherry'], color: '#150d0f' },
+    { name: 'Martini Dry', desc: 'Gin e vermouth secco. La semplicità come forma d\'arte.', ingredients: ['Gin', 'Vermouth Secco', 'Olive'], color: '#0d0d14' },
+    { name: 'Whisky Sour', desc: 'Whisky, limone, zucchero e albume. Bilanciato alla perfezione.', ingredients: ['Whisky', 'Limone', 'Albume'], color: '#1a1205' },
+    { name: 'Daiquiri', desc: 'Rum, lime e zucchero. La freschezza in tre ingredienti.', ingredients: ['Rum', 'Lime', 'Zucchero'], color: '#0d1a0d' },
+  ],
+  spritz: [
+    { name: 'Aperol Spritz', desc: 'Il classico aperitivo veneto. Aperol, Prosecco e splash di soda.', ingredients: ['Aperol', 'Prosecco DOC', 'Soda'], color: '#1a0d05' },
+    { name: 'Hugo Spritz', desc: 'Prosecco, sambuco, menta e lime. Freschezza alpina in ogni sorso.', ingredients: ['Prosecco', 'Sambuco', 'Menta'], color: '#0d1a12' },
+    { name: 'Blackout Spritz', desc: 'La nostra versione signature: Bitter Nero, Prosecco e gin barrel-aged.', ingredients: ['Bitter Nero', 'Prosecco', 'Gin Aged'], color: '#0a0a0a' },
+    { name: 'Campari Spritz', desc: 'Campari, Prosecco, soda. Amaro, frizzante, irresistibile.', ingredients: ['Campari', 'Prosecco', 'Soda'], color: '#1a0505' },
+  ],
+  analcolici: [
+    { name: 'Virgin Mule', desc: 'Ginger beer artigianale, lime e menta fresca. Zero alcol, puro piacere.', ingredients: ['Ginger Beer', 'Lime', 'Menta'], color: '#0d1a0d' },
+    { name: 'Sunrise Mocktail', desc: 'Succo di melograno, arancia rossa, sciroppo di rose.', ingredients: ['Melograno', 'Arancia Rossa', 'Rose'], color: '#1a0d0d' },
+    { name: 'Garden Fresh', desc: 'Cetriolo, menta, limone e acqua tonica premium. Eleganza in green.', ingredients: ['Cetriolo', 'Menta', 'Tonica'], color: '#0d1a0a' },
+    { name: 'Dark Noir N/A', desc: 'La versione analcolica del nostro signature: carbone, sambuco, yuzu.', ingredients: ['Carbone Attivo', 'Sambuco', 'Yuzu'], color: '#080808' },
+  ],
+};
+
+const eventsData = [
+  { name: 'Serate Cocktail', desc: 'Ogni venerdì e sabato sera con musica selezionata e cocktail speciali del bartender.', tag: 'Settimanale', svgPath: 'M9 19V6l12-3v13M9 19c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zm12-3c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2z' },
+  { name: 'Degustazioni', desc: 'Percorsi guidati tra distillati, gin premium e rum artigianali con il nostro head bartender.', tag: 'Mensile', svgPath: 'M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3' },
+  { name: 'Compleanni', desc: 'Il tuo compleanno diventa un\'esperienza premium. Menu personalizzato e cocktail dedicato.', tag: 'Su Richiesta', svgPath: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z' },
+  { name: 'Aziendali', desc: 'Team building esclusivi, cocktail class aziendali e serate di networking di alto profilo.', tag: 'Corporate', svgPath: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75' },
+  { name: 'Cocktail Class', desc: 'Impara l\'arte della mixology dalle mani dei nostri bartender. Sessioni da 2 ore.', tag: 'Workshop', svgPath: 'M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z' },
+  { name: 'Privati & VIP', desc: 'Riservazione esclusiva del locale per eventi privati fino a 80 persone con catering dedicato.', tag: 'Esclusivo', svgPath: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' },
+];
+
+const reviewsData = [
+  { name: 'Alessandra M.', initial: 'A', stars: 5, date: 'Marzo 2025', text: '"Cocktail di un livello straordinario. Il Smoke & Mirrors è un\'esperienza sensoriale completa. Ambiente elegante, servizio impeccabile. Torneremo sicuramente."' },
+  { name: 'Marco T.', initial: 'M', stars: 5, date: 'Febbraio 2025', text: '"Ho festeggiato il mio compleanno qui e il team ha superato ogni aspettativa. Cocktail personalizzato, decorazioni curate. Un\'esperienza che non dimenticherò."' },
+  { name: 'Valentina R.', initial: 'V', stars: 5, date: 'Gennaio 2025', text: '"Finalmente un cocktail bar all\'altezza delle aspettative in provincia di Venezia. Selezione di distillati impressionante, bartender competenti e appassionati."' },
+  { name: 'Giovanni B.', initial: 'G', stars: 5, date: 'Dicembre 2024', text: '"Atmosfera da locale di lusso, prezzi giusti. Il Golden Hour è il cocktail che mi ha conquistato. Perfetto per una serata romantica o con gli amici."' },
+  { name: 'Sofia L.', initial: 'S', stars: 5, date: 'Novembre 2024', text: '"La terrazza esterna in estate è magica. Musica perfetta, nessuna fila, personale gentilissimo. I migliori cocktail che ho assaggiato fuori da Milano."' },
+  { name: 'Davide C.', initial: 'D', stars: 5, date: 'Ottobre 2024', text: '"Ho organizzato qui una cena aziendale per 15 persone. Tutto perfetto: cibo ottimo, cocktail abbinati al menu, servizio discreto e professionale."' },
+];
+
+const galleryLabels = ['Cocktail Signature', 'Bartender al Lavoro', 'Locale Interno', 'Terrazza Esterna', 'Food Selection', 'Serata Evento', 'Cocktail Detail', 'Atmosfera'];
+
+/* ─── RENDER ──────────────────────────────────────────────────── */
+function renderCocktailCards(tab) {
+  const data = cocktailData[tab];
+  const grid = document.getElementById('tab-' + tab);
+  if (!grid || grid.dataset.rendered) return;
+  grid.dataset.rendered = '1';
+  grid.innerHTML = data.map((c, i) => `
+    <article class="cocktail-card" style="transition-delay:${i*0.06}s"
+      onmousemove="tilt3D(event,this)" onmouseleave="resetTilt(this)"
+      aria-label="Cocktail ${c.name}">
+      <div class="card-img" style="background:${c.color}">
+        <div class="card-img-placeholder">
+          <svg viewBox="0 0 24 24"><path d="M5 3l3.057-3h5.985l3.957 3L12 19 5 3zm7 14.3L18 5H6l6 12.3zM15 5H9l3 7 3-7z"/></svg>
+        </div>
+        <div class="card-img-gradient" style="background:linear-gradient(to top,${c.color},transparent)"></div>
+      </div>
+      <div class="card-overlay"></div>
+      <div class="card-body">
+        <div class="card-category">${tab === 'signature' ? 'Signature' : tab === 'classics' ? 'Classic' : tab === 'spritz' ? 'Spritz' : 'Analcolico'}</div>
+        <h3 class="card-name">${c.name}</h3>
+        <p class="card-desc">${c.desc}</p>
+        <div class="card-ingredients" aria-label="Ingredienti">
+          ${c.ingredients.map(ing => `<span class="ingredient-tag">${ing}</span>`).join('')}
+        </div>
+      </div>
+    </article>
+  `).join('');
+  requestAnimationFrame(() => {
+    grid.querySelectorAll('.cocktail-card').forEach((el,i) => {
+      setTimeout(() => el.classList.add('visible'), i * 80);
+    });
+  });
+}
+
+function renderMasonry() {
+  const grid = document.getElementById('masonry-grid');
+  if (!grid) return;
+  grid.innerHTML = galleryLabels.map((label, i) => `
+    <div class="masonry-item" role="listitem" tabindex="0" aria-label="Foto: ${label}"
+      onclick="openLightbox(${i})" onkeydown="if(event.key==='Enter')openLightbox(${i})">
+      <div class="masonry-placeholder" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      </div>
+      <div class="masonry-item-overlay">
+        <div class="masonry-zoom-icon">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderEvents() {
+  const grid = document.getElementById('events-grid');
+  if (!grid) return;
+  grid.innerHTML = eventsData.map((ev, i) => `
+    <article class="event-card reveal" style="transition-delay:${i*0.08}s" aria-label="Evento: ${ev.name}">
+      <div class="event-icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ev.svgPath}"/></svg>
+      </div>
+      <h3 class="event-name">${ev.name}</h3>
+      <p class="event-desc">${ev.desc}</p>
+      <span class="event-tag">${ev.tag}</span>
+    </article>
+  `).join('');
+  setTimeout(activateReveal, 50);
+}
+
+function renderReviews() {
+  const track = document.getElementById('reviews-track');
+  if (!track) return;
+  track.innerHTML = reviewsData.map(r => `
+    <article class="review-card" aria-label="Recensione di ${r.name}">
+      <div class="stars" aria-label="${r.stars} stelle su 5">
+        ${'<span class="star" aria-hidden="true">★</span>'.repeat(r.stars)}
+      </div>
+      <blockquote class="review-text">${r.text}</blockquote>
+      <div class="review-author">
+        <div class="author-avatar" aria-hidden="true">${r.initial}</div>
+        <div>
+          <div class="author-name">${r.name}</div>
+          <div class="author-date">${r.date}</div>
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+/* ─── TABS ────────────────────────────────────────────────────── */
+function switchTab(btn, tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+  btn.classList.add('active');
+  const grid = document.getElementById('tab-' + tab);
+  grid.style.display = 'grid';
+  renderCocktailCards(tab);
+}
+
+/* ─── 3D TILT ─────────────────────────────────────────────────── */
+function tilt3D(e, el) {
+  const r = el.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width - 0.5;
+  const y = (e.clientY - r.top) / r.height - 0.5;
+  el.style.transform = `perspective(800px) rotateY(${x * 12}deg) rotateX(${-y * 10}deg) translateZ(4px)`;
+}
+function resetTilt(el) {
+  el.style.transform = 'perspective(800px) rotateY(0deg) rotateX(0deg) translateZ(0)';
+}
+
+/* ─── LIGHTBOX ────────────────────────────────────────────────── */
+function openLightbox(i) {
+  const lb = document.getElementById('lightbox');
+  lb.style.display = 'flex';
+  requestAnimationFrame(() => lb.classList.add('open'));
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  const lb = document.getElementById('lightbox');
+  lb.classList.remove('open');
+  setTimeout(() => { lb.style.display = 'none'; document.body.style.overflow = ''; }, 300);
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+/* ─── CAROUSEL ────────────────────────────────────────────────── */
+let carouselIndex = 0;
+let autoCarousel;
+function getCardsVisible() {
+  return window.innerWidth < 768 ? 1 : window.innerWidth < 1024 ? 2 : 3;
+}
+function moveCarousel(dir) {
+  const track = document.getElementById('reviews-track');
+  if (!track) return;
+  const total = reviewsData.length;
+  const visible = getCardsVisible();
+  carouselIndex = Math.max(0, Math.min(carouselIndex + dir, total - visible));
+  const cardW = track.children[0] ? track.children[0].offsetWidth + 24 : 0;
+  track.style.transform = `translateX(-${carouselIndex * cardW}px)`;
+}
+function startCarousel() {
+  autoCarousel = setInterval(() => moveCarousel(1), 4500);
+  if (carouselIndex >= reviewsData.length - getCardsVisible()) {
+    carouselIndex = -1;
+  }
+}
+
+/* ─── VIDEO MOCK ──────────────────────────────────────────────── */
+function playVideo() {
+  showToast('Video in riproduzione · Esperienza Blackout');
+}
+
+/* ─── BOOKING ─────────────────────────────────────────────────── */
+function submitBooking(e) {
+  e.preventDefault();
+  const form = e.target;
+  const nome = form.nome.value.trim();
+  const data = form.data.value;
+  const orario = form.orario.value;
+  const persone = form.persone.value;
+  if (!nome || !form.email.value || !data || !orario || !persone) {
+    showToast('Compila tutti i campi obbligatori');
+    return;
+  }
+  const btn = form.querySelector('.form-submit');
+  btn.textContent = 'Invio in corso...';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.textContent = 'Prenota Ora';
+    btn.disabled = false;
+    form.reset();
+    showToast(`Prenotazione confermata, ${nome}! A presto da Blackout.`);
+  }, 1500);
+}
+
+/* ─── TOAST ───────────────────────────────────────────────────── */
+let toastTimer;
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  const text = document.getElementById('toast-text');
+  text.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 4000);
+}
+
+/* ─── NAVBAR SCROLL ───────────────────────────────────────────── */
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('navbar');
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+}, { passive: true });
+
+/* ─── HAMBURGER ───────────────────────────────────────────────── */
+document.getElementById('hamburger').addEventListener('click', function() {
+  const nav = document.getElementById('mobile-nav');
+  const open = nav.classList.toggle('open');
+  this.setAttribute('aria-expanded', open);
+  document.body.style.overflow = open ? 'hidden' : '';
+});
+document.querySelectorAll('#mobile-nav a').forEach(a => {
+  a.addEventListener('click', () => {
+    document.getElementById('mobile-nav').classList.remove('open');
+    document.getElementById('hamburger').setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  });
+});
+
+/* ─── REVEAL ON SCROLL ────────────────────────────────────────── */
+function activateReveal() {
+  const els = document.querySelectorAll('.reveal:not(.visible)');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  els.forEach(el => observer.observe(el));
+}
+
+/* ─── LOADER ──────────────────────────────────────────────────── */
+function hideLoader() {
+  const loader = document.getElementById('loader');
+  const logo = loader.querySelector('.loader-logo');
+  logo.style.transition = 'opacity 0.5s ease';
+  logo.style.opacity = '1';
+  setTimeout(() => {
+    loader.style.transition = 'opacity 0.6s ease';
+    loader.style.opacity = '0';
+    setTimeout(() => {
+      loader.style.display = 'none';
+      initHeroAnim();
+    }, 600);
+  }, 1800);
+}
+
+function initHeroAnim() {
+  const eyebrow = document.querySelector('.hero-eyebrow');
+  const title = document.querySelector('.hero-title');
+  const sub = document.querySelector('.hero-title-sub');
+  const desc = document.querySelector('.hero-desc');
+  const actions = document.querySelector('.hero-actions');
+  const scroll = document.querySelector('.hero-scroll');
+  const items = [eyebrow, title, sub, desc, actions, scroll];
+  items.forEach((el, i) => {
+    if (!el) return;
+    setTimeout(() => {
+      el.style.transition = 'opacity 0.8s ease, transform 0.8s cubic-bezier(0.16,1,0.3,1)';
+      el.style.transform = 'translateY(0)';
+      el.style.opacity = '1';
+    }, i * 150 + 100);
+  });
+}
+
+/* ─── INIT ────────────────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', () => {
+  // Render all sections
+  renderCocktailCards('signature');
+  renderMasonry();
+  renderEvents();
+  renderReviews();
+
+  // Start loader sequence
+  hideLoader();
+
+  // Activate scroll reveals
+  setTimeout(activateReveal, 2500);
+
+  // Auto carousel
+  setTimeout(startCarousel, 3000);
+
+  // Min date = today
+  const dateInput = document.getElementById('b-data');
+  if (dateInput) {
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.min = today;
+  }
+
+  // Parallax on hero
+  window.addEventListener('scroll', () => {
+    const hero = document.querySelector('.hero-content');
+    if (hero && window.scrollY < window.innerHeight) {
+      hero.style.transform = `translateY(${window.scrollY * 0.25}px)`;
+    }
+  }, { passive: true });
+});
+</script>
+</body>
+</html>
